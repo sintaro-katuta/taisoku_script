@@ -1,0 +1,50 @@
+name: Go dependency checks
+
+on:
+  pull_request:
+    paths:
+      - go.mod
+      - go.sum
+      - 'cmd/**'
+      - .github/workflows/go-checks.yml
+  push:
+    branches: [main]
+    paths:
+      - go.mod
+      - go.sum
+      - 'cmd/**'
+      - .github/workflows/go-checks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /go.mod
+            /go.sum
+            /cmd/
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27'
+          cache-dependency-path: go.sum
+      - name: Verify module integrity
+        run: |
+          go mod download
+          go mod verify
+          git diff --exit-code -- go.mod go.sum
+      - run: go vet -mod=readonly ./...
+      - run: go test -mod=readonly ./...
+      - name: Check Go dependencies against the vulnerability database
+        working-directory: cmd
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          govulncheck -scan=module
+          govulncheck -scan=symbol ./...
