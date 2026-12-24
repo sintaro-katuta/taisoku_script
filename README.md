@@ -3,6 +3,7 @@
 [タイピング速度測定](https://taisoku.com/)で計測した結果をGoogle スプレッドシートに記録するスクリプト
 
 ## 事前準備
+- Go 1.27.5 以上を使用します。既存の Dev Container を使う場合は再ビルドして、`go version` で確認してください。
 - GCP
   - プロジェクトの作成
   - Google Sheets APIの有効化
@@ -17,7 +18,8 @@
     ```
   - devcontainerでGo環境構築
     ```shell
-    go mod tidy
+    go mod download
+    go mod verify
     ```
   - タイピング速度測定の結果画面から`結果をコピー`
 
